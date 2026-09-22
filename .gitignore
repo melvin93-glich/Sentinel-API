@@ -1,0 +1,19 @@
+# Environment and secrets
+.env
+**/.env
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+backend/instance/models/*.joblib
+backend/scripts/*.csv
+
+# Node
+frontend/node_modules/
+frontend/dist/
+
+# Local services
+*.log

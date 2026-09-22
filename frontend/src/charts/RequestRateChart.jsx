@@ -1,0 +1,6 @@
+import { Area, AreaChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts"
+
+export default function RequestRateChart({ data }) {
+  const formatted = data.map((point) => ({ ...point, time: point.timestamp ? new Date(point.timestamp).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "—" }))
+  return <ResponsiveContainer width="100%" height={265}><AreaChart data={formatted} margin={{ top: 8, right: 4, left: -22, bottom: 0 }}><defs><linearGradient id="trafficFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#5ea0ff" stopOpacity={.28}/><stop offset="100%" stopColor="#5ea0ff" stopOpacity={0}/></linearGradient></defs><XAxis dataKey="time" tick={{ fill: "#697386", fontSize: 10 }} tickLine={false} axisLine={false} minTickGap={42}/><YAxis tick={{ fill: "#697386", fontSize: 10 }} tickLine={false} axisLine={false} allowDecimals={false}/><Tooltip contentStyle={{ background: "#10131a", border: "1px solid #303849", borderRadius: 8 }} labelStyle={{ color: "#8d96a9", fontFamily: "monospace", fontSize: 11 }}/><Area type="monotone" dataKey="requests" stroke="#5ea0ff" strokeWidth={2} fill="url(#trafficFill)" animationDuration={500}/><Area type="monotone" dataKey="blocked" stroke="#ff5b6e" strokeWidth={1.4} fill="none" animationDuration={500}/></AreaChart></ResponsiveContainer>
+}
