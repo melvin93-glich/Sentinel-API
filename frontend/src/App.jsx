@@ -18,6 +18,7 @@ export default function App() {
   const [page, setPage] = useState(() => window.location.hash.slice(1) || "overview")
   const { event, connected } = useRealtime(token)
   useEffect(() => { const onHashChange = () => setPage(window.location.hash.slice(1) || "overview"); window.addEventListener("hashchange", onHashChange); return () => window.removeEventListener("hashchange", onHashChange) }, [])
+  useEffect(() => { const onLogoutEvent = () => logout(); window.addEventListener("sentinel:logout", onLogoutEvent); return () => window.removeEventListener("sentinel:logout", onLogoutEvent) }, [])
   const authenticate = ({ access_token, user: currentUser }) => { sessionStorage.setItem("sentinel_token", access_token); sessionStorage.setItem("sentinel_user", JSON.stringify(currentUser)); setToken(access_token); setUser(currentUser) }
   const logout = () => { sessionStorage.removeItem("sentinel_token"); sessionStorage.removeItem("sentinel_user"); setToken(null); setUser(null) }
   const navigate = (nextPage) => { window.location.hash = nextPage; setPage(nextPage) }

@@ -13,7 +13,7 @@ ml_bp = Blueprint("ml", __name__, url_prefix="/api/ml")
 @ml_bp.get("/status")
 @require_user
 def model_status():
-    return jsonify(get_gateway().ml.status())
+    return jsonify(get_gateway().ml.status(str(g.user["_id"])))
 
 
 @ml_bp.post("/train")
@@ -29,9 +29,10 @@ def train_model():
     else:
         return jsonify({"error": "invalid_source", "message": "Training source must be traffic or synthetic."}), 400
     try:
-        metadata = get_gateway().ml.train(rows)
+        metadata = get_gateway().ml.train(str(g.user["_id"]), rows)
     except ValueError as error:
         return jsonify({"error": "training_data_insufficient", "message": str(error)}), 422
     get_gateway().log_audit(str(g.user["_id"]), "ml_model.trained", "isolation_forest", {"source": source, "sample_count": len(rows)})
     return jsonify({"model": serialize_document(metadata)}), 201
+
 

@@ -75,6 +75,10 @@ def create_app() -> Flask:
     def invalid_jwt(reason: str):
         return jsonify({"error": "invalid_token", "message": reason}), 422
 
+    @jwt.expired_token_loader
+    def expired_jwt(jwt_header, jwt_payload):
+        return jsonify({"error": "token_expired", "message": "The token has expired. Please sign in again."}), 401
+
     logging.getLogger("werkzeug").setLevel(logging.INFO)
     return app
 
@@ -82,4 +86,5 @@ def create_app() -> Flask:
 app = create_app()
 
 if __name__ == "__main__":
-    socketio.run(app, host="0.0.0.0", port=5000, debug=True, allow_unsafe_werkzeug=True)
+    socketio.run(app, host="127.0.0.1", port=5000, debug=True, allow_unsafe_werkzeug=True)
+

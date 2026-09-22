@@ -82,7 +82,34 @@ def update_incident(incident_id: str):
     return jsonify({"status": status})
 
 
+@dashboard_bp.post("/incidents/<incident_id>/investigate")
+@require_user
+def investigate_incident(incident_id: str):
+    if not ObjectId.is_valid(incident_id):
+        return jsonify({"error": "incident_not_found"}), 404
+    mongo = current_app.extensions["mongo"].db
+    incident = mongo.incidents.find_one({"_id": ObjectId(incident_id), **owner_filter()})
+    if not incident:
+        return jsonify({"error": "incident_not_found"}), 404
+
+    from services.gemini_agent import GeminiAgent
+    api_key = current_app.extensions["sentinel_config"].gemini_api_key
+    agent = GeminiAgent(api_key=api_key)
+
+    client_id = incident.get("client_id")
+    related = list(mongo.requests.find({"client_id": client_id, **owner_filter()}).sort("timestamp", -1).limit(15)) if client_id else []
+
+    investigation = agent.investigate(serialize_document(incident), [serialize_document(r) for r in related])
+    mongo.incidents.update_one(
+        {"_id": ObjectId(incident_id)},
+        {"$set": {"investigation": investigation, "updated_at": datetime.now(timezone.utc)}}
+    )
+    get_gateway().log_audit(str(g.user["_id"]), "incident.investigated", incident_id, {"model": investigation.get("model")})
+    return jsonify({"incident_id": incident_id, "investigation": investigation}), 200
+
+
 @dashboard_bp.get("/threat-analysis")
+
 @require_user
 def threat_analysis():
     mongo = current_app.extensions["mongo"].db

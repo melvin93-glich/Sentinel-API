@@ -11,5 +11,18 @@ api.interceptors.request.use((config) => {
   return config
 })
 
+api.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    if (error.response?.status === 401) {
+      sessionStorage.removeItem("sentinel_token")
+      sessionStorage.removeItem("sentinel_user")
+      window.dispatchEvent(new Event("sentinel:logout"))
+    }
+    return Promise.reject(error)
+  }
+)
+
 export const getErrorMessage = (error) => error.response?.data?.message || error.response?.data?.error || "Something went wrong. Try again."
 export default api
+

@@ -46,7 +46,7 @@ class SecurityGateway:
         client_id = str(client["_id"])
         features = self.behavior.observe(client_id, endpoint, status_code, rate_limited, honeypot_hit)
         features["suspicious_markers"] = len(payload_markers)
-        ml_result = self.ml.predict(features)
+        ml_result = self.ml.predict(client["owner_id"], features)
         features["ml_anomaly"] = ml_result["anomaly"]
         assessment = RiskEngine.assess(features)
         timestamp = datetime.now(timezone.utc)

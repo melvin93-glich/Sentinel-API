@@ -20,6 +20,7 @@ class Config:
     request_latency_min_ms: int
     request_latency_max_ms: int
     model_dir: Path
+    gemini_api_key: str
 
     @classmethod
     def from_env(cls) -> "Config":
@@ -40,4 +41,6 @@ class Config:
             request_latency_min_ms=int(os.getenv("REQUEST_LATENCY_MIN_MS", "40")),
             request_latency_max_ms=int(os.getenv("REQUEST_LATENCY_MAX_MS", "110")),
             model_dir=Path(os.getenv("MODEL_DIR", root / "instance" / "models")),
+            gemini_api_key=os.getenv("GEMINI_API_KEY", "").strip(),
         )
+

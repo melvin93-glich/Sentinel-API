@@ -1,14 +1,142 @@
 import { useState } from "react"
-import { Bot, Check, CircleDashed, Lock, Sparkles } from "lucide-react"
+import { Bot, Check, CircleDashed, Sparkles, ShieldCheck, Cpu } from "lucide-react"
 import { Card, CardHeader } from "../components/Card"
 import Badge from "../components/Badge"
 import { useApi } from "../hooks/useApi"
+import api from "../services/api"
 
-const steps = ["Reading incident context", "Checking request history", "Reviewing session activity", "Generating report"]
+const steps = ["Reading incident context", "Checking request history", "Reviewing session activity", "Querying gemini-2.5-flash agent"]
+
 export default function AiAnalystPage() {
   const { data } = useApi("/api/incidents?limit=20", { incidents: [] })
   const [selected, setSelected] = useState(null)
   const [step, setStep] = useState(-1)
-  const investigate = (incident) => { setSelected(incident); setStep(0); steps.forEach((_, index) => setTimeout(() => setStep(index), index * 450)); setTimeout(() => setStep(steps.length), steps.length * 450) }
-  return <div className="space-y-6 animate-rise"><div className="flex flex-wrap items-end justify-between gap-4"><div><p className="font-mono text-[10px] uppercase tracking-[.17em] text-accent">Read-only investigation</p><h1 className="mt-1 text-2xl font-semibold tracking-tight sm:text-3xl">AI security analyst</h1><p className="mt-2 text-sm text-muted">An investigation layer with no authority to change enforcement policy.</p></div><div className="flex items-center gap-2 rounded-full border border-warning/30 bg-warning/10 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[.1em] text-warning"><Lock size={12}/>Provider pending approval</div></div><div className="grid gap-5 xl:grid-cols-[minmax(320px,.65fr)_minmax(0,1.35fr)]"><Card><CardHeader eyebrow="Incident queue" title="Select an incident"/><div className="max-h-[570px] divide-y divide-line/70 overflow-auto scrollbar-thin">{data.incidents.map((incident) => <button key={incident.id} onClick={() => investigate(incident)} className={`w-full px-5 py-4 text-left transition hover:bg-white/[.025] ${selected?.id === incident.id ? "bg-accent/[.06]" : ""}`}><div className="flex items-start justify-between gap-2"><p className="text-sm font-medium leading-5">{incident.title}</p><Badge value={incident.severity}/></div><p className="mt-2 font-mono text-[10px] text-muted">{incident.client_name} · score {incident.risk_score}</p></button>)}{!data.incidents.length && <p className="px-5 py-14 text-center text-sm text-muted">No incidents need review.</p>}</div></Card><Card className="min-h-[440px]"><CardHeader eyebrow="Investigation output" title={selected ? selected.title : "Choose an incident"}/>{!selected && <div className="grid h-[350px] place-items-center text-center"><div><span className="mx-auto grid h-12 w-12 place-items-center rounded-xl border border-line bg-surface text-muted"><Bot size={21}/></span><p className="mt-4 text-sm text-muted">Select an incident to prepare an investigation.</p></div></div>}{selected && <div className="p-5">{step < steps.length ? <div className="space-y-4"><p className="text-sm text-muted">Preparing a read-only tool trace…</p>{steps.map((item, index) => <div key={item} className={`flex items-center gap-3 rounded-lg border px-3 py-3 transition ${index <= step ? "border-accent/25 bg-accent/[.06]" : "border-line bg-canvas/30 opacity-50"}`}>{index < step ? <Check size={16} className="text-success"/> : <CircleDashed size={16} className={index === step ? "animate-spin text-accent" : "text-muted"}/>}<span className="font-mono text-xs">{item}…</span></div>)}</div> : <div className="rounded-xl border border-warning/25 bg-warning/[.06] p-5"><div className="flex items-center gap-2 text-warning"><Sparkles size={16}/><p className="text-sm font-semibold">Gemini integration is intentionally paused</p></div><p className="mt-3 text-sm leading-6 text-muted">The analyst’s tool boundary and UI are ready, but no model call or report is generated until you provide an API key and approve the exact Gemini model. The deterministic gateway remains the only enforcement authority.</p><div className="mt-5 grid gap-3 sm:grid-cols-2"><div className="rounded-lg border border-line bg-canvas/50 p-3"><p className="font-mono text-[10px] uppercase tracking-[.12em] text-muted">Selected incident</p><p className="mt-2 text-sm">{selected.client_name}</p></div><div className="rounded-lg border border-line bg-canvas/50 p-3"><p className="font-mono text-[10px] uppercase tracking-[.12em] text-muted">Enforcement boundary</p><p className="mt-2 text-sm text-success">Read-only · no actions</p></div></div></div>}</div>}</Card></div></div>
+  const [investigation, setInvestigation] = useState(null)
+  const [isAnalyzing, setIsAnalyzing] = useState(false)
+
+  const investigate = async (incident) => {
+    setSelected(incident)
+    setStep(0)
+    setInvestigation(null)
+    setIsAnalyzing(true)
+
+    // Visual step progression
+    const timer1 = setTimeout(() => setStep(1), 300)
+    const timer2 = setTimeout(() => setStep(2), 600)
+    const timer3 = setTimeout(() => setStep(3), 900)
+
+    try {
+      const res = await api.post(`/api/incidents/${incident.id}/investigate`)
+      setInvestigation(res.data.investigation)
+    } catch (err) {
+      setInvestigation({
+        model: "gemini-2.5-flash",
+        report: `### Error\nFailed to complete investigation: ${err.message}`,
+        provider: "error"
+      })
+    } finally {
+      clearTimeout(timer1)
+      clearTimeout(timer2)
+      clearTimeout(timer3)
+      setStep(steps.length)
+      setIsAnalyzing(false)
+    }
+  }
+
+  return (
+    <div className="space-y-6 animate-rise">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p className="font-mono text-[10px] uppercase tracking-[.17em] text-accent">Read-only investigation</p>
+          <h1 className="mt-1 text-2xl font-semibold tracking-tight sm:text-3xl">AI security analyst</h1>
+          <p className="mt-2 text-sm text-muted">Powered by gemini-2.5-flash with read-only audit boundary.</p>
+        </div>
+        <div className="flex items-center gap-2 rounded-full border border-accent/30 bg-accent/10 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[.1em] text-accent">
+          <Sparkles size={12}/>Model: gemini-2.5-flash
+        </div>
+      </div>
+
+      <div className="grid gap-5 xl:grid-cols-[minmax(320px,.65fr)_minmax(0,1.35fr)]">
+        <Card>
+          <CardHeader eyebrow="Incident queue" title="Select an incident"/>
+          <div className="max-h-[570px] divide-y divide-line/70 overflow-auto scrollbar-thin">
+            {data.incidents.map((incident) => (
+              <button
+                key={incident.id}
+                onClick={() => investigate(incident)}
+                className={`w-full px-5 py-4 text-left transition hover:bg-white/[.025] ${selected?.id === incident.id ? "bg-accent/[.06]" : ""}`}
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <p className="text-sm font-medium leading-5">{incident.title}</p>
+                  <Badge value={incident.severity}/>
+                </div>
+                <p className="mt-2 font-mono text-[10px] text-muted">{incident.client_name} · score {incident.risk_score}</p>
+              </button>
+            ))}
+            {!data.incidents.length && <p className="px-5 py-14 text-center text-sm text-muted">No incidents need review.</p>}
+          </div>
+        </Card>
+
+        <Card className="min-h-[440px]">
+          <CardHeader eyebrow="Investigation output" title={selected ? selected.title : "Choose an incident"}/>
+          {!selected && (
+            <div className="grid h-[350px] place-items-center text-center">
+              <div>
+                <span className="mx-auto grid h-12 w-12 place-items-center rounded-xl border border-line bg-surface text-muted">
+                  <Bot size={21}/>
+                </span>
+                <p className="mt-4 text-sm text-muted">Select an incident to prepare an investigation.</p>
+              </div>
+            </div>
+          )}
+
+          {selected && (
+            <div className="p-5">
+              {step < steps.length ? (
+                <div className="space-y-4">
+                  <p className="text-sm text-muted">Querying Gemini 2.5 Flash security analyst...</p>
+                  {steps.map((item, index) => (
+                    <div key={item} className={`flex items-center gap-3 rounded-lg border px-3 py-3 transition ${index <= step ? "border-accent/25 bg-accent/[.06]" : "border-line bg-canvas/30 opacity-50"}`}>
+                      {index < step ? <Check size={16} className="text-success"/> : <CircleDashed size={16} className={index === step ? "animate-spin text-accent" : "text-muted"}/>}
+                      <span className="font-mono text-xs">{item}...</span>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="space-y-5">
+                  <div className="flex items-center justify-between rounded-lg border border-accent/20 bg-accent/[.05] p-3 text-xs font-mono">
+                    <div className="flex items-center gap-2 text-accent">
+                      <Cpu size={14}/>
+                      <span>Agent: {investigation?.model || "gemini-2.5-flash"}</span>
+                    </div>
+                    <div className="flex items-center gap-1.5 text-success">
+                      <ShieldCheck size={14}/>
+                      <span>Read-only boundary enforced</span>
+                    </div>
+                  </div>
+
+                  <div className="rounded-xl border border-line bg-canvas/60 p-5 text-sm leading-relaxed overflow-x-auto font-sans prose prose-invert max-w-none">
+                    <div className="whitespace-pre-wrap font-sans text-slate-200">
+                      {investigation?.report || "No investigation output available."}
+                    </div>
+                  </div>
+
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    <div className="rounded-lg border border-line bg-canvas/50 p-3">
+                      <p className="font-mono text-[10px] uppercase tracking-[.12em] text-muted">Target client</p>
+                      <p className="mt-1 text-sm">{selected.client_name}</p>
+                    </div>
+                    <div className="rounded-lg border border-line bg-canvas/50 p-3">
+                      <p className="font-mono text-[10px] uppercase tracking-[.12em] text-muted">Enforcement status</p>
+                      <p className="mt-1 text-sm text-success">Deterministic Gateway Active</p>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+        </Card>
+      </div>
+    </div>
+  )
 }
