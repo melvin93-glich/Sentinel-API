@@ -34,7 +34,7 @@ class SimulationManager:
     def __init__(self, mongo, config):
         self.mongo = mongo
         self.config = config
-        self.runs: dict[str, SimulationRun] = {}
+        self.runs: dict[str, SimulationRun] = {}      
         self.lock = threading.Lock()
 
     def start(self, owner_id: str, client_id: str, api_key: str, scenario: str, intensity: int) -> dict[str, Any]:

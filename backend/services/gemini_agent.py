@@ -10,7 +10,7 @@ except ImportError:
 
 logger = logging.getLogger(__name__)
 
-MODEL_NAME = "gemini-2.5-flash"
+MODEL_NAME = "gemini-3.6-flash"
 
 SYSTEM_INSTRUCTION = """You are SentinelAPI's AI Security Analyst operating in a STRICT READ-ONLY investigation capacity.
 You analyze security incident signals, telemetry features, risk breakdowns, and API request traffic to produce clear, actionable incident investigation reports for API security operators.
@@ -27,7 +27,7 @@ Produce a clear, structured analysis in standard Markdown format containing:
 
 class GeminiAgent:
     def __init__(self, api_key: str | None = None):
-        self.api_key = api_key or os.getenv("GEMINI_API_KEY", "").strip()
+        self.api_key = api_key if api_key is not None else os.getenv("GEMINI_API_KEY", "").strip()
         self._client = None
         if self.api_key and genai is not None:
             try:

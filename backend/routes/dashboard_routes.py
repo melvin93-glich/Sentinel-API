@@ -40,24 +40,67 @@ def overview():
         {"$project": {"_id": 0, "timestamp": "$_id", "requests": 1, "blocked": 1, "avg_risk": {"$round": ["$avg_risk", 1]}}},
     ]))
     latest = mongo.requests.find_one(owner_filter(), sort=[("timestamp", -1)])
+
+    clients = list(mongo.api_clients.find(owner_filter()))
+    client_budgets = []
+    redis_client = current_app.extensions.get("redis")
+    for client in clients:
+        c_id = str(client["_id"])
+        capacity = int(client.get("rate_limit", {}).get("bucket_size", 120))
+        refill_rate = int(client.get("rate_limit", {}).get("refill_rate", 2))
+        tokens = capacity
+        if redis_client:
+            try:
+                stored = redis_client.hgetall(f"sentinel:bucket:{c_id}")
+                if stored and "tokens" in stored:
+                    tokens = max(0, int(stored["tokens"]) // 1_000_000)
+            except Exception:
+                pass
+        client_budgets.append({
+            "client_id": c_id,
+            "client_name": client.get("name", "Unknown Client"),
+            "capacity": capacity,
+            "remaining": tokens,
+            "refill_rate": refill_rate,
+            "percent": round((tokens / capacity) * 100, 1) if capacity > 0 else 100.0
+        })
+
     return jsonify({
         "stats": {"requests_last_hour": requests_total, "requests_per_second": round(requests_total / 3600, 2), "blocked": blocked, "limited": limited, "active_threats": threats, "current_risk": latest.get("risk_level", "ALLOW") if latest else "ALLOW"},
         "timeline": [serialize_document(row) for row in timeline],
         "recent_incidents": [serialize_document(incident) for incident in recent],
+        "client_budgets": client_budgets,
     })
 
 
 @dashboard_bp.get("/requests")
 @require_user
 def request_logs():
+    import math
     mongo = current_app.extensions["mongo"].db
     query = owner_filter()
     for field in ("client_id", "endpoint", "decision", "risk_level"):
         value = request.args.get(field)
         if value:
             query[field] = value
-    records = list(mongo.requests.find(query).sort("timestamp", -1).limit(bounded_limit()))
-    return jsonify({"requests": [serialize_document(record) for record in records]})
+    limit = bounded_limit()
+    try:
+        page = max(1, int(request.args.get("page", 1)))
+    except ValueError:
+        page = 1
+    skip = (page - 1) * limit
+    total = mongo.requests.count_documents(query)
+    records = list(mongo.requests.find(query).sort("timestamp", -1).skip(skip).limit(limit))
+    return jsonify({
+        "requests": [serialize_document(record) for record in records],
+        "pagination": {
+            "total": total,
+            "page": page,
+            "limit": limit,
+            "pages": math.ceil(total / limit) if limit > 0 else 1
+        }
+    })
+
 
 
 @dashboard_bp.get("/incidents")

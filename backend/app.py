@@ -1,6 +1,8 @@
 import logging
+import os
 
 from dotenv import load_dotenv
+
 from flask import Flask, jsonify
 from flask_cors import CORS
 from flask_jwt_extended import get_jwt_identity
@@ -86,5 +88,7 @@ def create_app() -> Flask:
 app = create_app()
 
 if __name__ == "__main__":
-    socketio.run(app, host="127.0.0.1", port=5000, debug=True, allow_unsafe_werkzeug=True)
+    debug_mode = os.getenv("FLASK_ENV") == "development"
+    socketio.run(app, host="127.0.0.1", port=5000, debug=debug_mode, allow_unsafe_werkzeug=True)
+
 
