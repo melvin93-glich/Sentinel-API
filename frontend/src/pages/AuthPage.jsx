@@ -24,14 +24,15 @@ export default function AuthPage({ onAuthenticated }) {
   const getInlineEmailError = () => {
     if (!form.email) return null
     if (!isEmailValid) return "Please enter a valid email address (e.g. name@domain.com)."
-    return None
+    return null
   }
 
   const getInlinePasswordError = () => {
     if (!form.password) return null
     if (mode === "signup" && !isPasswordValid) return "Password must contain at least 10 characters."
-    return None
+    return null
   }
+
 
   const submit = async (event) => {
     event.preventDefault()
