@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useState } from "react"
 import { ChevronLeft, ChevronRight, Filter, Search } from "lucide-react"
+import { motion } from "framer-motion"
 import { Card, CardHeader } from "../components/Card"
 import Badge from "../components/Badge"
 import { useApi } from "../hooks/useApi"
+
 
 export default function LiveTrafficPage({ event }) {
   const [page, setPage] = useState(1)
@@ -31,13 +33,13 @@ export default function LiveTrafficPage({ event }) {
 
   return (
     <div className="space-y-6 animate-rise">
-      <div className="flex flex-wrap items-end justify-between gap-4">
+      <div className="flex flex-wrap items-end justify-between gap-4 pt-2 sm:pt-4">
         <div>
-          <p className="font-mono text-[10px] uppercase tracking-[.17em] text-accent">Edge observability</p>
-          <h1 className="mt-1 text-2xl font-semibold tracking-tight sm:text-3xl">Live traffic</h1>
-          <p className="mt-2 text-sm text-muted">Every request, scored, paginated, and streamed in real-time.</p>
+          <p className="font-mono text-[11px] font-semibold uppercase tracking-[.18em] text-[#A85B18] mb-1">Edge observability</p>
+          <h1 className="mt-1 text-2xl font-semibold tracking-tight sm:text-3xl text-[#1A1A1A]">Live traffic</h1>
+          <p className="mt-2 text-sm text-[#66574D]">Every request, scored, paginated, and streamed in real-time.</p>
         </div>
-        <button onClick={reload} className="rounded-lg border border-line bg-surface px-3 py-2 text-xs text-muted hover:text-ink">
+        <button onClick={reload} className="rounded-lg border border-line bg-surface px-3.5 py-2 text-xs font-semibold text-[#1A1A1A] hover:bg-[#E4D5B7]/50 transition-colors">
           Refresh history
         </button>
       </div>
@@ -54,7 +56,7 @@ export default function LiveTrafficPage({ event }) {
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
                 placeholder="Filter traffic"
-                className="w-32 bg-transparent text-xs outline-none placeholder:text-muted/70"
+                className="w-32 bg-transparent text-xs outline-none placeholder:text-muted/70 text-[#1A1A1A]"
               />
             </div>
           }
@@ -63,43 +65,50 @@ export default function LiveTrafficPage({ event }) {
         {error && <p className="mx-5 mt-4 rounded-lg border border-warning/30 bg-warning/10 p-3 text-xs text-warning">{error}</p>}
 
         <div className="scrollbar-thin overflow-x-auto">
-          <table className="w-full min-w-[820px] text-left">
-            <thead className="border-y border-line/70 bg-canvas/45 font-mono text-[10px] uppercase tracking-[.12em] text-muted">
+          <table className="w-full min-w-[820px] text-left border-collapse">
+            <thead className="border-y border-[#E4D5B7] bg-[#F2E6C9] font-mono text-xs uppercase tracking-[.12em] text-[#3D1F0B]">
               <tr>
-                <th className="px-5 py-3 font-medium">Timestamp</th>
-                <th className="px-4 py-3 font-medium">Endpoint</th>
-                <th className="px-4 py-3 font-medium">Client</th>
-                <th className="px-4 py-3 font-medium">Status</th>
-                <th className="px-4 py-3 font-medium">Risk</th>
-                <th className="px-5 py-3 text-right font-medium">Decision</th>
+                <th className="px-5 py-3.5 font-bold whitespace-nowrap min-w-[125px]">Timestamp</th>
+                <th className="px-4 py-3.5 font-bold whitespace-nowrap">Endpoint</th>
+                <th className="px-4 py-3.5 font-bold whitespace-nowrap">Client</th>
+                <th className="px-4 py-3.5 font-bold whitespace-nowrap">Status</th>
+                <th className="px-4 py-3.5 font-bold whitespace-nowrap">Risk</th>
+                <th className="px-5 py-3.5 text-right font-bold whitespace-nowrap">Decision</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-line/55">
               {records.map((record) => (
-                <tr key={record.id || record.request_id} className="transition hover:bg-white/[.025]">
-                  <td className="px-5 py-3.5 font-mono text-[11px] text-muted">
-                    {record.timestamp ? new Date(record.timestamp).toLocaleTimeString([], { hour12: false }) : "now"}
+                <motion.tr
+                  key={record.id || record.request_id}
+                  initial={{ opacity: 0, y: -6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.2, ease: "easeOut" }}
+                  className="transition hover:bg-[#F2E6C9]/40"
+                >
+                  <td className="px-5 py-3.5 font-mono text-xs font-semibold text-[#1A1A1A] whitespace-nowrap min-w-[125px]">
+                    {record.timestamp ? new Date(record.timestamp).toLocaleTimeString('en-US', { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' }) : "now"}
                   </td>
                   <td className="px-4 py-3.5">
-                    <span className="mr-2 rounded border border-line bg-canvas px-1.5 py-0.5 font-mono text-[9px] text-accent">
+                    <span className="mr-2 rounded border border-[#E4D5B7] bg-[#F2E6C9] px-2 py-0.5 font-mono text-[10px] font-bold text-[#A85B18]">
                       {record.method}
                     </span>
-                    <span className="font-mono text-xs text-ink">/api/{record.endpoint}</span>
+                    <span className="font-mono text-xs font-semibold text-[#1A1A1A]">/api/{record.endpoint}</span>
                   </td>
-                  <td className="px-4 py-3.5 text-xs text-muted">{record.client_name}</td>
-                  <td className={`px-4 py-3.5 font-mono text-xs ${record.status_code >= 400 ? "text-danger" : "text-success"}`}>
+                  <td className="px-4 py-3.5 text-xs font-medium text-[#1A1A1A]">{record.client_name}</td>
+                  <td className={`px-4 py-3.5 font-mono text-xs font-bold ${record.status_code >= 400 ? "text-danger" : "text-success"}`}>
                     {record.status_code}
                   </td>
                   <td className="px-4 py-3.5">
-                    <span className={`font-mono text-xs ${record.risk_score > 60 ? "text-danger" : record.risk_score > 30 ? "text-warning" : "text-muted"}`}>
+                    <span className={`font-mono text-xs font-bold ${record.risk_score > 60 ? "text-danger" : record.risk_score > 30 ? "text-warning" : "text-[#1A1A1A]"}`}>
                       {String(record.risk_score).padStart(2, "0")}
                     </span>
                   </td>
                   <td className="px-5 py-3.5 text-right">
                     <Badge value={record.risk_level || record.decision} />
                   </td>
-                </tr>
+                </motion.tr>
               ))}
+
 
               {!records.length && (
                 <tr>

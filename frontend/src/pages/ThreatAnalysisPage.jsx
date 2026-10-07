@@ -76,10 +76,10 @@ export default function ThreatAnalysisPage({ event }) {
 
   return (
     <div className="space-y-6 animate-rise">
-      <div>
-        <p className="font-mono text-[10px] uppercase tracking-[.17em] text-accent">Detection intelligence</p>
-        <h1 className="mt-1 text-2xl font-semibold tracking-tight sm:text-3xl">Threat analysis</h1>
-        <p className="mt-2 text-sm text-muted">Signal distribution, suspicious identities, and AI-driven incident investigation.</p>
+      <div className="pt-2 sm:pt-4">
+        <p className="font-mono text-[11px] font-semibold uppercase tracking-[.18em] text-[#A85B18] mb-1">Detection intelligence</p>
+        <h1 className="mt-1 text-2xl font-semibold tracking-tight sm:text-3xl text-[#1A1A1A]">Threat analysis</h1>
+        <p className="mt-2 text-sm text-[#66574D]">Signal distribution, suspicious identities, and AI-driven incident investigation.</p>
       </div>
 
       {/* Investigation Modal / Panel */}
@@ -105,14 +105,14 @@ export default function ThreatAnalysisPage({ event }) {
               {loading ? (
                 <div className="py-20 text-center space-y-3">
                   <Sparkles className="mx-auto text-accent animate-spin" size={28} />
-                  <p className="font-mono text-xs text-muted">Generating Gemini 3.6 Flash security analysis report...</p>
+                  <p className="font-mono text-xs text-muted">Generating Gemini security analysis report...</p>
                 </div>
               ) : (
                 <div className="space-y-4">
                   <div className="flex items-center justify-between rounded-lg border border-accent/20 bg-accent/[.05] p-3 text-xs font-mono">
                     <div className="flex items-center gap-2 text-accent">
                       <Cpu size={14} />
-                      <span>Model: {investigation?.model || "gemini-3.6-flash"}</span>
+                      <span>Model: {investigation?.model || "gemini-2.5-flash"}</span>
                     </div>
                     <div className="flex items-center gap-1.5 text-success">
                       <ShieldCheck size={14} />
@@ -178,10 +178,10 @@ export default function ThreatAnalysisPage({ event }) {
             </ResponsiveContainer>
             <div className="space-y-3">
               {data.distribution.map((item, index) => (
-                <div key={item.level} className="flex items-center gap-2 text-xs text-muted">
-                  <span className="h-2 w-2 rounded-full" style={{ background: colors[index % colors.length] }} />
-                  <span className="min-w-20">{item.level}</span>
-                  <span className="font-mono text-ink">{item.count}</span>
+                <div key={item.level} className="flex items-center gap-2 text-xs">
+                  <span className="h-2.5 w-2.5 rounded-full" style={{ background: colors[index % colors.length] }} />
+                  <span className="min-w-24 font-medium text-[#1A1A1A]">{item.level}</span>
+                  <span className="font-mono font-bold text-[#1A1A1A] text-sm">{item.count}</span>
                 </div>
               ))}
             </div>
@@ -193,14 +193,14 @@ export default function ThreatAnalysisPage({ event }) {
           <div className="space-y-1 p-5">
             {data.attack_types.map((item, index) => (
               <div key={item.type} className="flex items-center gap-3 py-2">
-                <span className="w-28 truncate font-mono text-[11px] text-muted">{item.type.replaceAll("_", " ")}</span>
-                <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-canvas">
-                  <div className="h-full rounded-full bg-accent" style={{ width: `${Math.min(100, item.count * 10)}%`, opacity: 1 - index * 0.08 }} />
+                <span className="w-32 truncate font-mono text-xs font-semibold text-[#1A1A1A]">{item.type.replaceAll("_", " ")}</span>
+                <div className="h-2 flex-1 overflow-hidden rounded-full bg-[#E4D5B7]/40">
+                  <div className="h-full rounded-full bg-accent" style={{ width: `${Math.min(100, item.count * 10)}%`, opacity: 1 }} />
                 </div>
-                <span className="w-7 text-right font-mono text-xs text-ink">{item.count}</span>
+                <span className="w-8 text-right font-mono text-xs font-bold text-[#1A1A1A]">{item.count}</span>
               </div>
             ))}
-            {!data.attack_types.length && <p className="py-16 text-center text-sm text-muted">Signals will appear as rules fire.</p>}
+            {!data.attack_types.length && <p className="py-16 text-center text-sm text-[#66574D]">Signals will appear as rules fire.</p>}
           </div>
         </Card>
       </div>

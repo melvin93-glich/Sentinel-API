@@ -181,3 +181,22 @@ def settings():
         "token_budget": {"bucket_size": config.default_bucket_size, "refill_rate": config.default_refill_rate, "endpoint_costs": DEFAULT_ENDPOINT_COSTS},
         "ai_provider": {"status": "awaiting_configuration", "message": "Gemini integration is intentionally disabled until a model and API key are approved."},
     })
+
+
+@dashboard_bp.post("/assistant/chat")
+@require_user
+def assistant_chat():
+    data = request.get_json(silent=True) or {}
+    message = data.get("message", "").strip()
+    if not message:
+        return jsonify({"error": "message_required"}), 400
+
+    history = data.get("history", [])
+
+    from services.gemini_agent import GeminiAgent
+    api_key = current_app.extensions["sentinel_config"].gemini_api_key
+    agent = GeminiAgent(api_key=api_key)
+
+    res = agent.help_assistant(message, history)
+    return jsonify(res), 200
+

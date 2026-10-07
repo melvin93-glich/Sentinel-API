@@ -130,3 +130,71 @@ Incident **"{title}"** associated with client **{client}** registered a risk sco
             "note": reason,
             "provider": "fallback_engine",
         }
+
+    def help_assistant(self, query: str, history: list[dict[str, str]] | None = None) -> dict[str, Any]:
+        """
+        Provides AI help assistance for SentinelAPI system, features, and security operations.
+        """
+        help_instruction = """You are SentinelAPI's embedded AI Help Assistant.
+Your job is to answer questions about SentinelAPI: an enterprise API Gateway and Threat Intelligence platform.
+
+SentinelAPI Core Concepts & Knowledge Base:
+- **Overview**: Monitors real-time API request volume, block counts, active threats, token bucket refill rates for API clients.
+- **Live Traffic**: Streams real-time API request logs showing client name, endpoint, status code, decision (ALLOW, RATE_LIMIT, THROTTLE_CHALLENGE, BLOCK), and payload markers.
+- **Threat Analysis**: Displays risk distribution, attack signal breakdowns (rate limit bursts, honeypot traps, payload injection, anomaly score), high-risk client leaderboards, and attack topology graphs.
+- **API Clients**: Manage client credentials, token bucket capacities, refill rates (tokens/sec), and statuses (ACTIVE, REVOKED).
+- **Endpoint Rules**: Configure token costs per endpoint (standard endpoints cost 1 token, heavy analytics cost 5 tokens).
+- **Honeypot Decoys**: Traps (e.g. /api/honeypot/admin) set to catch malicious scanners. Triggering a honeypot spikes risk scores.
+- **Incidents & AI Investigation**: High-risk alerts triggering security cases. Clicking "Investigate with AI" uses Gemini to produce threat reports.
+- **Audit Logs**: Traces operator actions (updating limits, revoking keys, resolving incidents).
+
+Guidelines:
+- Keep answers concise, clear, and formatted in clean Markdown.
+- Provide step-by-step guidance on how to navigate SentinelAPI UI for operator tasks.
+- Keep a helpful, professional tone.
+"""
+        if self._client is not None:
+            try:
+                contents = []
+                if history:
+                    for msg in history[-6:]:
+                        role = "user" if msg.get("role") == "user" else "model"
+                        contents.append({"role": role, "parts": [{"text": msg.get("content", "")}]})
+                contents.append({"role": "user", "parts": [{"text": query}]})
+
+                response = self._client.models.generate_content(
+                    model=MODEL_NAME,
+                    contents=contents,
+                    config={
+                        "system_instruction": help_instruction,
+                        "temperature": 0.4,
+                    }
+                )
+                return {
+                    "success": True,
+                    "answer": response.text or "I am currently unable to generate a response.",
+                    "model": MODEL_NAME,
+                }
+            except Exception as exc:
+                logger.error("Error in AI Help Assistant call: %s", exc)
+                return self._generate_fallback_help(query)
+        else:
+            return self._generate_fallback_help(query)
+
+    def _generate_fallback_help(self, query: str) -> dict[str, Any]:
+        q_lower = query.lower()
+        if "honeypot" in q_lower:
+            ans = "### SentinelAPI Honeypots\nHoneypot decoys (such as `/api/honeypot/admin`) trap unauthorized scanners. When hit, SentinelAPI immediately flags the client with a high risk score and triggers an alert incident."
+        elif "incident" in q_lower or "investigat" in q_lower:
+            ans = "### Incidents & AI Investigation\nSentinelAPI auto-generates Incidents when client risk scores exceed thresholds. You can click **Investigate** on any incident to run a Gemini AI threat report analysis."
+        elif "token" in q_lower or "budget" in q_lower or "client" in q_lower:
+            ans = "### API Clients & Token Buckets\nSentinelAPI enforces rate limits using token buckets. Each client has a **Bucket Size** and **Refill Rate**. You can adjust these in **API Clients** or set per-endpoint costs in **Endpoint Rules**."
+        else:
+            ans = "### SentinelAPI AI Assistant\nI am your security co-pilot for SentinelAPI. You can ask me about:\n- How token bucket rate limiting works\n- Navigating Live Traffic & Threat Analysis\n- Setting up Honeypot decoys\n- Reviewing AI Incident Investigations"
+        
+        return {
+            "success": True,
+            "answer": ans,
+            "model": "fallback_knowledge_base"
+        }
+

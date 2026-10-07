@@ -1,4 +1,5 @@
 import { useState } from "react"
+import { motion } from "framer-motion"
 import { AlertTriangle, Check, Copy, KeyRound, Plus, RotateCw, SlidersHorizontal, X } from "lucide-react"
 import { Card, CardHeader } from "../components/Card"
 import Badge from "../components/Badge"
@@ -57,11 +58,32 @@ export default function ApiManagementPage() {
   }
 
   return (
-    <div className="space-y-6 animate-rise">
-      <div>
-        <p className="font-mono text-[10px] uppercase tracking-[.17em] text-accent">Credential control</p>
-        <h1 className="mt-1 text-2xl font-semibold tracking-tight sm:text-3xl">API management</h1>
-        <p className="mt-2 text-sm text-muted">Issue isolated client credentials and tune edge budgets visually.</p>
+    <div className="space-y-6">
+      <div className="pt-2 sm:pt-4">
+        <motion.p
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+          className="font-mono text-[11px] font-semibold uppercase tracking-[.18em] text-[#A85B18] mb-1"
+        >
+          Credential control
+        </motion.p>
+        <motion.h1
+          initial={{ opacity: 0, y: 24 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.7, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
+          className="mt-1 text-2xl font-semibold tracking-tight sm:text-3xl text-[#1A1A1A]"
+        >
+          API management
+        </motion.h1>
+        <motion.p
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.7, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
+          className="mt-2 text-sm text-[#66574D]"
+        >
+          Issue isolated client credentials and tune edge budgets visually.
+        </motion.p>
       </div>
 
       {visibleKey && (

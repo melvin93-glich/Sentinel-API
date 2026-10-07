@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { ArrowRight, KeyRound, LockKeyhole, ShieldCheck, CheckCircle2 } from "lucide-react"
+import { ArrowRight, LockKeyhole, ShieldCheck, CheckCircle2 } from "lucide-react"
 import api, { getErrorMessage } from "../services/api"
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
@@ -16,7 +16,6 @@ export default function AuthPage({ onAuthenticated }) {
   const [successMsg, setSuccessMsg] = useState("")
   const [loading, setLoading] = useState(false)
 
-  // Real-time inline validation feedback
   const isEmailValid = EMAIL_REGEX.test(form.email.trim())
   const isPasswordValid = form.password.length >= 10
   const isNewPasswordValid = form.new_password.length >= 10
@@ -32,7 +31,6 @@ export default function AuthPage({ onAuthenticated }) {
     if (mode === "signup" && !isPasswordValid) return "Password must contain at least 10 characters."
     return null
   }
-
 
   const submit = async (event) => {
     event.preventDefault()
@@ -70,24 +68,24 @@ export default function AuthPage({ onAuthenticated }) {
   }
 
   return (
-    <main className="app-grid grid min-h-screen place-items-center bg-canvas p-5">
+    <main className="app-grid grid min-h-screen place-items-center bg-[#FAFAFA] p-5 text-[#1A1A1A]">
       <section className="w-full max-w-[440px] animate-rise">
         <div className="mb-7 flex items-center gap-3">
-          <div className="grid h-10 w-10 place-items-center rounded-xl border border-accent/35 bg-accent/10 text-accent">
-            <ShieldCheck size={21} />
+          <div className="grid h-10 w-10 place-items-center rounded-xl bg-[#3D1F0B] text-[#FFFFFF] shadow-sm">
+            <ShieldCheck size={22} />
           </div>
           <div>
-            <h1 className="font-semibold tracking-tight">SentinelAPI</h1>
-            <p className="font-mono text-[10px] uppercase tracking-[.15em] text-muted">Security command center</p>
+            <h1 className="font-semibold tracking-tight text-xl text-[#1A1A1A]">SentinelAPI</h1>
+            <p className="font-mono text-[10px] uppercase tracking-[.18em] text-[#A85B18] font-semibold">Security Command Center</p>
           </div>
         </div>
 
-        <div className="panel overflow-hidden rounded-2xl shadow-glow">
-          <div className="border-b border-line/70 p-6">
-            <p className="font-mono text-[10px] uppercase tracking-[.16em] text-accent">
+        <div className="overflow-hidden rounded-2xl border border-[#E4D5B7] bg-[#F2E6C9] shadow-xl text-[#1A1A1A]">
+          <div className="border-b border-[#E4D5B7]/80 p-6">
+            <p className="font-mono text-[10px] uppercase tracking-[.18em] font-semibold text-[#A85B18]">
               {mode === "forgot" ? "Account Recovery" : mode === "reset" ? "Reset Credentials" : "Secure Access"}
             </p>
-            <h2 className="mt-2 text-2xl font-semibold tracking-tight">
+            <h2 className="mt-2 text-2xl font-semibold tracking-tight text-[#1A1A1A]">
               {mode === "login"
                 ? "Welcome back."
                 : mode === "signup"
@@ -96,7 +94,7 @@ export default function AuthPage({ onAuthenticated }) {
                 ? "Forgot password?"
                 : "Set new password"}
             </h2>
-            <p className="mt-2 text-sm text-muted">
+            <p className="mt-2 text-sm text-[#66574D]">
               {mode === "login"
                 ? "Sign in to monitor your API edge."
                 : mode === "signup"
@@ -109,29 +107,29 @@ export default function AuthPage({ onAuthenticated }) {
 
           <form onSubmit={submit} className="space-y-4 p-6">
             {successMsg && (
-              <p className="flex items-center gap-2 rounded-lg border border-success/30 bg-success/10 px-3 py-2 text-xs text-success">
-                <CheckCircle2 size={14} /> {successMsg}
+              <p className="flex items-center gap-2 rounded-xl border border-[#2E7D32] bg-[#E8F5E9] px-3.5 py-2.5 text-xs text-[#1B5E20] font-medium">
+                <CheckCircle2 size={15} /> {successMsg}
               </p>
             )}
 
             {(mode === "login" || mode === "signup" || mode === "forgot") && (
-              <label className="block text-xs font-medium text-muted">
+              <label className="block text-xs font-semibold text-[#3D1F0B]">
                 Work email
                 <input
                   type="email"
                   value={form.email}
                   onChange={(event) => setForm({ ...form, email: event.target.value })}
-                  className={`mt-2 w-full rounded-lg border bg-canvas px-3 py-2.5 text-sm outline-none transition ${
-                    form.email && !isEmailValid ? "border-danger/60 focus:border-danger" : "border-line focus:border-accent/60"
+                  className={`mt-2 w-full rounded-xl border bg-[#FAFAFA] px-3.5 py-2.5 text-sm text-[#1A1A1A] outline-none transition ${
+                    form.email && !isEmailValid ? "border-[#C23B22] focus:border-[#C23B22]" : "border-[#E4D5B7] focus:border-[#A85B18]"
                   }`}
                   required
                 />
-                {getInlineEmailError() && <p className="mt-1 text-[11px] text-danger">{getInlineEmailError()}</p>}
+                {getInlineEmailError() && <p className="mt-1 text-[11px] font-mono text-[#C23B22]">{getInlineEmailError()}</p>}
               </label>
             )}
 
             {(mode === "login" || mode === "signup") && (
-              <label className="block text-xs font-medium text-muted">
+              <label className="block text-xs font-semibold text-[#3D1F0B]">
                 <div className="flex items-center justify-between">
                   <span>Password</span>
                   {mode === "login" && (
@@ -141,7 +139,7 @@ export default function AuthPage({ onAuthenticated }) {
                         setMode("forgot")
                         setError("")
                       }}
-                      className="text-[11px] text-accent hover:underline"
+                      className="text-[11px] font-mono text-[#A85B18] hover:underline"
                     >
                       Forgot password?
                     </button>
@@ -151,58 +149,58 @@ export default function AuthPage({ onAuthenticated }) {
                   type="password"
                   value={form.password}
                   onChange={(event) => setForm({ ...form, password: event.target.value })}
-                  className={`mt-2 w-full rounded-lg border bg-canvas px-3 py-2.5 text-sm outline-none transition ${
-                    mode === "signup" && form.password && !isPasswordValid ? "border-danger/60 focus:border-danger" : "border-line focus:border-accent/60"
+                  className={`mt-2 w-full rounded-xl border bg-[#FAFAFA] px-3.5 py-2.5 text-sm text-[#1A1A1A] outline-none transition ${
+                    mode === "signup" && form.password && !isPasswordValid ? "border-[#C23B22] focus:border-[#C23B22]" : "border-[#E4D5B7] focus:border-[#A85B18]"
                   }`}
                   required
                 />
-                {getInlinePasswordError() && <p className="mt-1 text-[11px] text-danger">{getInlinePasswordError()}</p>}
+                {getInlinePasswordError() && <p className="mt-1 text-[11px] font-mono text-[#C23B22]">{getInlinePasswordError()}</p>}
               </label>
             )}
 
             {mode === "reset" && (
               <>
-                <label className="block text-xs font-medium text-muted">
+                <label className="block text-xs font-semibold text-[#3D1F0B]">
                   Reset Token
                   <input
                     type="text"
                     value={form.reset_token}
                     onChange={(event) => setForm({ ...form, reset_token: event.target.value })}
                     placeholder="Paste 32-character reset token"
-                    className="mt-2 w-full rounded-lg border border-line bg-canvas px-3 py-2.5 font-mono text-xs outline-none transition focus:border-accent/60"
+                    className="mt-2 w-full rounded-xl border border-[#E4D5B7] bg-[#FAFAFA] px-3.5 py-2.5 font-mono text-xs text-[#1A1A1A] outline-none transition focus:border-[#A85B18]"
                     required
                   />
                 </label>
-                <label className="block text-xs font-medium text-muted">
+                <label className="block text-xs font-semibold text-[#3D1F0B]">
                   New Password (10+ characters)
                   <input
                     type="password"
                     value={form.new_password}
                     onChange={(event) => setForm({ ...form, new_password: event.target.value })}
-                    className={`mt-2 w-full rounded-lg border bg-canvas px-3 py-2.5 text-sm outline-none transition ${
-                      form.new_password && !isNewPasswordValid ? "border-danger/60 focus:border-danger" : "border-line focus:border-accent/60"
+                    className={`mt-2 w-full rounded-xl border bg-[#FAFAFA] px-3.5 py-2.5 text-sm text-[#1A1A1A] outline-none transition ${
+                      form.new_password && !isNewPasswordValid ? "border-[#C23B22] focus:border-[#C23B22]" : "border-[#E4D5B7] focus:border-[#A85B18]"
                     }`}
                     required
                   />
                   {form.new_password && !isNewPasswordValid && (
-                    <p className="mt-1 text-[11px] text-danger">New password must be at least 10 characters.</p>
+                    <p className="mt-1 text-[11px] font-mono text-[#C23B22]">New password must be at least 10 characters.</p>
                   )}
                 </label>
               </>
             )}
 
-            {error && <p className="rounded-lg border border-danger/30 bg-danger/10 px-3 py-2 text-xs text-danger">{error}</p>}
+            {error && <p className="rounded-xl border border-[#C23B22] bg-[#FFEBEE] px-3.5 py-2.5 text-xs text-[#C23B22] font-semibold">{error}</p>}
 
             <button
               disabled={loading || (mode === "signup" && (!isEmailValid || !isPasswordValid))}
-              className="flex w-full items-center justify-center gap-2 rounded-lg bg-accent px-4 py-2.5 text-sm font-semibold text-[#061326] transition hover:bg-[#78b2ff] disabled:opacity-60"
+              className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#A85B18] hover:bg-[#8F4C13] px-4 py-3 text-sm font-semibold text-[#FFFFFF] shadow-md transition disabled:opacity-60"
             >
               {loading
                 ? "Processing…"
                 : mode === "login"
-                ? "Enter command center"
+                ? "Enter Command Center"
                 : mode === "signup"
-                ? "Create workspace"
+                ? "Create Workspace"
                 : mode === "forgot"
                 ? "Generate Reset Token"
                 : "Update Password"}
@@ -210,7 +208,7 @@ export default function AuthPage({ onAuthenticated }) {
             </button>
           </form>
 
-          <div className="flex items-center justify-between border-t border-line/70 px-6 py-4 text-xs text-muted">
+          <div className="flex items-center justify-between border-t border-[#E4D5B7]/80 px-6 py-4 text-xs text-[#66574D]">
             <span>
               {mode === "login"
                 ? "New to SentinelAPI?"
@@ -224,15 +222,15 @@ export default function AuthPage({ onAuthenticated }) {
                 setError("")
                 setSuccessMsg("")
               }}
-              className="font-medium text-accent hover:text-ink"
+              className="font-semibold text-[#A85B18] hover:underline"
             >
               {mode === "login" ? "Create account" : "Sign in"}
             </button>
           </div>
         </div>
 
-        <div className="mt-4 flex items-center gap-2 text-xs text-muted">
-          <LockKeyhole size={13} />
+        <div className="mt-4 flex items-center gap-2 text-xs text-[#66574D]">
+          <LockKeyhole size={14} className="text-[#A85B18]" />
           <span>For the seeded demo, use the prefilled credentials.</span>
         </div>
       </section>

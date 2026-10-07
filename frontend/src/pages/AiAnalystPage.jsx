@@ -1,4 +1,5 @@
 import { useState } from "react"
+import { motion } from "framer-motion"
 import { Bot, Check, CircleDashed, Sparkles, ShieldCheck, Cpu } from "lucide-react"
 import { Card, CardHeader } from "../components/Card"
 import Badge from "../components/Badge"
@@ -44,19 +45,50 @@ export default function AiAnalystPage() {
   }
 
   return (
-    <div className="space-y-6 animate-rise">
-      <div className="flex flex-wrap items-end justify-between gap-4">
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-end justify-between gap-4 pt-2 sm:pt-4">
         <div>
-          <p className="font-mono text-[10px] uppercase tracking-[.17em] text-accent">Read-only investigation</p>
-          <h1 className="mt-1 text-2xl font-semibold tracking-tight sm:text-3xl">AI security analyst</h1>
-          <p className="mt-2 text-sm text-muted">Powered by gemini-2.5-flash with read-only audit boundary.</p>
+          <motion.p
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+            className="font-mono text-[11px] font-semibold uppercase tracking-[.18em] text-[#A85B18] mb-1"
+          >
+            Read-only investigation
+          </motion.p>
+          <motion.h1
+            initial={{ opacity: 0, y: 24 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.7, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
+            className="mt-1 text-2xl font-semibold tracking-tight sm:text-3xl text-[#1A1A1A]"
+          >
+            AI security analyst
+          </motion.h1>
+          <motion.p
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.7, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
+            className="mt-2 text-sm text-[#66574D]"
+          >
+            Powered by gemini-2.5-flash with read-only audit boundary.
+          </motion.p>
         </div>
-        <div className="flex items-center gap-2 rounded-full border border-accent/30 bg-accent/10 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[.1em] text-accent">
-          <Sparkles size={12}/>Model: gemini-2.5-flash
-        </div>
+        <motion.div
+          initial={{ opacity: 0, scale: 0.9 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.7, delay: 0.3, ease: [0.22, 1, 0.36, 1] }}
+          className="flex items-center gap-2 rounded-full border border-[#E4D5B7] bg-[#F2E6C9] px-3.5 py-1.5 font-mono text-[10px] uppercase tracking-[.1em] text-[#3D1F0B] font-semibold"
+        >
+          <Sparkles size={12} className="text-[#A85B18]" /> Model: gemini-2.5-flash
+        </motion.div>
       </div>
 
-      <div className="grid gap-5 xl:grid-cols-[minmax(320px,.65fr)_minmax(0,1.35fr)]">
+      <motion.div
+        initial={{ opacity: 0, y: 28 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.7, delay: 0.25, ease: [0.22, 1, 0.36, 1] }}
+        className="grid gap-5 xl:grid-cols-[minmax(320px,.65fr)_minmax(0,1.35fr)]"
+      >
         <Card>
           <CardHeader eyebrow="Incident queue" title="Select an incident"/>
           <div className="max-h-[570px] divide-y divide-line/70 overflow-auto scrollbar-thin">
@@ -136,7 +168,8 @@ export default function AiAnalystPage() {
             </div>
           )}
         </Card>
-      </div>
+      </motion.div>
     </div>
   )
 }
+

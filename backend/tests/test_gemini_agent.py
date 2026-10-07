@@ -44,3 +44,27 @@ def test_gemini_agent_mock_success_path():
     assert result["provider"] == "google-genai"
     assert "Suspicious activity verified by Gemini 3.6 Flash" in result["report"]
     assert mock_client.models.generate_content.called
+
+
+def test_help_assistant_fallback():
+    agent = GeminiAgent(api_key="")
+    res = agent.help_assistant("How do honeypots work?")
+    assert res["success"] is True
+    assert "Honeypot" in res["answer"]
+    assert res["model"] == "fallback_knowledge_base"
+
+
+def test_help_assistant_mock_success():
+    agent = GeminiAgent(api_key="fake_key_for_testing")
+    mock_response = MagicMock()
+    mock_response.text = "SentinelAPI uses token buckets for rate limiting."
+
+    mock_client = MagicMock()
+    mock_client.models.generate_content.return_value = mock_response
+    agent._client = mock_client
+
+    res = agent.help_assistant("Explain token rate limits")
+    assert res["success"] is True
+    assert res["answer"] == "SentinelAPI uses token buckets for rate limiting."
+    assert mock_client.models.generate_content.called
+
