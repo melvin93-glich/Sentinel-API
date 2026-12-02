@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react"
-import { Activity, Bot, ChartNoAxesCombined, Crosshair, Gauge, KeyRound, LogOut, Settings, Shield, Waves } from "lucide-react"
+import { Activity, BookOpen, Bot, ChartNoAxesCombined, Crosshair, Gauge, KeyRound, LogOut, Settings, Shield, Waves } from "lucide-react"
 import AiAssistantWidget from "./AiAssistantWidget"
 
 
@@ -59,6 +59,19 @@ export default function AppShell({ active, onNavigate, connected, user, onLogout
             )
           })}
         </nav>
+
+        {/* Help link */}
+        <button
+          onClick={() => onNavigate("help")}
+          className={`mt-4 flex w-full items-center gap-3.5 rounded-xl px-3.5 py-2.5 text-left text-xs font-medium transition-all duration-300 ease-[cubic-bezier(.22,1,.36,1)] ${
+            active === "help"
+              ? "bg-[#A85B18] text-[#FFFFFF] shadow-sm font-semibold"
+              : "text-[#E6D6B8] hover:bg-[#522D16] hover:text-[#FFFFFF]"
+          }`}
+        >
+          <BookOpen size={16} strokeWidth={active === "help" ? 2.2 : 1.8} />
+          <span>Getting Started</span>
+        </button>
 
         <div className="mt-auto border-t border-[#522D16] pt-4 space-y-3">
           <div className="flex items-center gap-2.5 px-3 py-1.5 font-mono text-[10px] text-[#E6D6B8]">

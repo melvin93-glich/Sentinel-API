@@ -29,6 +29,24 @@ class SecurityGateway:
         cost = int(client.get("endpoint_costs", {}).get(endpoint, DEFAULT_ENDPOINT_COSTS[endpoint]))
         return self.limiter.consume(str(client["_id"]), capacity, refill_rate, cost), cost
 
+    def assess_before_execution(
+        self,
+        *,
+        client: dict[str, Any],
+        endpoint: str,
+        payload_markers: list[str],
+        rate_limited: bool = False,
+        honeypot_hit: bool = False,
+    ) -> tuple[dict[str, Any], dict[str, Any], RiskAssessment]:
+        """Record the request's behavioural signal before invoking a protected handler."""
+        features = self.behavior.observe(
+            str(client["_id"]), endpoint, 0, rate_limited, honeypot_hit
+        )
+        features["suspicious_markers"] = len(payload_markers)
+        ml_result = self.ml.predict(client["owner_id"], features)
+        features["ml_anomaly"] = ml_result["anomaly"]
+        return features, ml_result, RiskEngine.assess(features)
+
     def score_request(
         self,
         *,
@@ -42,13 +60,19 @@ class SecurityGateway:
         rate_limited: bool = False,
         honeypot_hit: bool = False,
         simulation_id: str | None = None,
+        features: dict[str, Any] | None = None,
+        ml_result: dict[str, Any] | None = None,
+        assessment: RiskAssessment | None = None,
     ) -> dict[str, Any]:
         client_id = str(client["_id"])
-        features = self.behavior.observe(client_id, endpoint, status_code, rate_limited, honeypot_hit)
-        features["suspicious_markers"] = len(payload_markers)
-        ml_result = self.ml.predict(client["owner_id"], features)
-        features["ml_anomaly"] = ml_result["anomaly"]
-        assessment = RiskEngine.assess(features)
+        if features is None or ml_result is None or assessment is None:
+            features, ml_result, assessment = self.assess_before_execution(
+                client=client,
+                endpoint=endpoint,
+                payload_markers=payload_markers,
+                rate_limited=rate_limited,
+                honeypot_hit=honeypot_hit,
+            )
         timestamp = datetime.now(timezone.utc)
         request_event = {
             "request_id": str(uuid.uuid4()),

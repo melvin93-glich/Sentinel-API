@@ -25,10 +25,16 @@ class Config:
     @classmethod
     def from_env(cls) -> "Config":
         root = Path(__file__).resolve().parent
+        environment = os.getenv("FLASK_ENV", "development").lower()
+        required_secrets = ("SECRET_KEY", "JWT_SECRET_KEY", "API_KEY_PEPPER", "PII_HASH_SALT", "SIMULATOR_SHARED_SECRET")
+        if environment != "development":
+            invalid = [name for name in required_secrets if not os.getenv(name) or os.getenv(name, "").startswith("replace-with-")]
+            if invalid:
+                raise RuntimeError(f"Missing secure production configuration: {', '.join(invalid)}")
         return cls(
             secret_key=os.getenv("SECRET_KEY", "sentinel-local-development-secret"),
             jwt_secret_key=os.getenv("JWT_SECRET_KEY", "sentinel-local-jwt-secret"),
-            mongo_uri=os.getenv("MONGO_URI", "mongodb://localhost:27017"),
+            mongo_uri=os.getenv("MONGO_URI", "mongodb://localhost:27018"),
             mongo_db_name=os.getenv("MONGO_DB_NAME", "sentinel_api"),
             redis_url=os.getenv("REDIS_URL", "redis://localhost:6379/0"),
             cors_origins=[origin.strip() for origin in os.getenv("CORS_ORIGINS", "http://localhost:5173").split(",") if origin.strip()],

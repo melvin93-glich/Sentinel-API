@@ -39,14 +39,44 @@ def secure_demo(endpoint: str, honeypot: bool = False):
             body = request.get_data(cache=True, as_text=True)
             markers = find_payload_markers(f"{request.path}?{request.query_string.decode(errors='ignore')}\n{body}")
             limit, _cost = gateway.preflight(client, endpoint)
+            features, ml_result, assessment = gateway.assess_before_execution(
+                client=client,
+                endpoint=endpoint,
+                payload_markers=markers,
+                rate_limited=not limit.allowed,
+                honeypot_hit=honeypot,
+            )
             if not limit.allowed:
                 gateway.score_request(
                     client=client, endpoint=endpoint, method=request.method, status_code=429,
                     response_time_ms=(time.perf_counter() - started) * 1000, ip_hash=source_ip_hash(),
                     payload_markers=markers, rate_limited=True, honeypot_hit=honeypot,
                     simulation_id=request.headers.get("X-Sentinel-Simulation-Id"),
+                    features=features, ml_result=ml_result, assessment=assessment,
                 )
                 return rate_headers(make_response(jsonify({"error": "rate_limited", "message": "Token bucket capacity exhausted."}), 429), limit)
+
+            if not honeypot and assessment.action != "ALLOW":
+                status_code = 429 if assessment.action == "RATE_LIMIT" else 403
+                outcome = gateway.score_request(
+                    client=client, endpoint=endpoint, method=request.method, status_code=status_code,
+                    response_time_ms=(time.perf_counter() - started) * 1000, ip_hash=source_ip_hash(),
+                    payload_markers=markers, honeypot_hit=False,
+                    simulation_id=request.headers.get("X-Sentinel-Simulation-Id"),
+                    features=features, ml_result=ml_result, assessment=assessment,
+                )
+                messages = {
+                    "RATE_LIMIT": ("risk_rate_limited", "Request was limited by the active risk policy."),
+                    "THROTTLE_CHALLENGE": ("challenge_required", "Additional verification is required before retrying."),
+                    "BLOCK": ("request_blocked", "Sentinel policy blocked this request."),
+                }
+                error, message = messages[assessment.action]
+                response = make_response(jsonify({"error": error, "message": message, "request_id": outcome["request_id"]}), status_code)
+                if assessment.action == "RATE_LIMIT":
+                    response.headers["Retry-After"] = "1"
+                response.headers["X-Sentinel-Risk"] = str(assessment.score)
+                response.headers["X-Sentinel-Action"] = assessment.action
+                return rate_headers(response, limit)
 
             response = make_response(function(*args, **kwargs))
             outcome = gateway.score_request(
@@ -54,15 +84,9 @@ def secure_demo(endpoint: str, honeypot: bool = False):
                 response_time_ms=(time.perf_counter() - started) * 1000, ip_hash=source_ip_hash(),
                 payload_markers=markers, honeypot_hit=honeypot,
                 simulation_id=request.headers.get("X-Sentinel-Simulation-Id"),
+                features=features, ml_result=ml_result, assessment=assessment,
             )
             assessment = outcome["assessment"]
-            if not honeypot and assessment.action == "BLOCK":
-                response = make_response(jsonify({"error": "request_blocked", "message": "Sentinel policy blocked this request.", "request_id": outcome["request_id"]}), 403)
-            elif not honeypot and assessment.action == "THROTTLE_CHALLENGE":
-                response = make_response(jsonify({"error": "challenge_required", "message": "Additional verification is required before retrying.", "request_id": outcome["request_id"]}), 403)
-            elif not honeypot and assessment.action == "RATE_LIMIT":
-                response = make_response(jsonify({"error": "risk_rate_limited", "message": "Request was limited by the active risk policy.", "request_id": outcome["request_id"]}), 429)
-                response.headers["Retry-After"] = "1"
             response.headers["X-Sentinel-Risk"] = str(assessment.score)
             response.headers["X-Sentinel-Action"] = assessment.action
             return rate_headers(response, limit)

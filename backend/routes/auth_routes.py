@@ -90,51 +90,17 @@ def me():
 
 @auth_bp.post("/forgot-password")
 def forgot_password():
-    import secrets
-    from datetime import timedelta
-    payload = request.get_json(silent=True) or {}
-    email = str(payload.get("email", "")).strip().lower()
-    user = current_app.extensions["mongo"].db.users.find_one({"email": email})
-    if not user:
-        return jsonify({"message": "If that email exists, a password reset token has been generated.", "reset_token": None}), 200
-
-    reset_token = secrets.token_hex(16)
-    expires_at = datetime.now(timezone.utc) + timedelta(minutes=15)
-    current_app.extensions["mongo"].db.users.update_one(
-        {"_id": user["_id"]},
-        {"$set": {"reset_token": reset_token, "reset_token_expires_at": expires_at}}
-    )
+    # Sending bearer reset tokens in an API response enables account takeover.
+    # A mail delivery provider must be integrated before this feature is enabled.
     return jsonify({
-        "message": "Password reset token generated.",
-        "reset_token": reset_token
-    }), 200
+        "message": "If that email exists, password-reset instructions will be sent when email delivery is configured."
+    }), 202
 
 
 @auth_bp.post("/reset-password")
 def reset_password():
-    payload = request.get_json(silent=True) or {}
-    reset_token = str(payload.get("reset_token", "")).strip()
-    new_password = str(payload.get("new_password", ""))
-
-    if not reset_token:
-        return jsonify({"error": "invalid_token", "message": "Reset token is required."}), 400
-
-    password_error = validate_password(new_password)
-    if password_error:
-        return jsonify({"error": "invalid_password", "message": password_error}), 400
-
-    now = datetime.now(timezone.utc)
-    user = current_app.extensions["mongo"].db.users.find_one({
-        "reset_token": reset_token,
-        "reset_token_expires_at": {"$gte": now}
-    })
-    if not user:
-        return jsonify({"error": "invalid_token", "message": "Reset token is invalid or has expired."}), 400
-
-    new_hash = hash_password(new_password)
-    current_app.extensions["mongo"].db.users.update_one(
-        {"_id": user["_id"]},
-        {"$set": {"password_hash": new_hash}, "$unset": {"reset_token": "", "reset_token_expires_at": ""}}
-    )
-    return jsonify({"message": "Password reset successful. You may now sign in."}), 200
+    return jsonify({
+        "error": "password_reset_unavailable",
+        "message": "Password reset requires an out-of-band email delivery provider and is not enabled."
+    }), 410
 

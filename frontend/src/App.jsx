@@ -11,6 +11,7 @@ import ThreatAnalysisPage from "./pages/ThreatAnalysisPage"
 import AiAnalystPage from "./pages/AiAnalystPage"
 import ApiManagementPage from "./pages/ApiManagementPage"
 import SettingsPage from "./pages/SettingsPage"
+import GettingStartedPage from "./pages/GettingStartedPage"
 
 const pageMap = {
   overview: OverviewPage,
@@ -20,6 +21,7 @@ const pageMap = {
   analyst: AiAnalystPage,
   apis: ApiManagementPage,
   settings: SettingsPage,
+  help: GettingStartedPage,
 }
 
 // Enterprise Architectural Panel Transition
@@ -136,7 +138,7 @@ export default function App() {
         >
           {/* Static Page Content: Zero text flash, zero double animation */}
           <div>
-            <Page event={event} onNavigate={navigate} />
+            <Page event={event} onNavigate={navigate} key={page} />
           </div>
 
           {/* Premium Deep Cocoa (#3D1F0B) Architectural Panel Wipe (Content Area Only) */}

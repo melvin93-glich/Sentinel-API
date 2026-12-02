@@ -3,7 +3,7 @@ services:
     image: mongo:7
     container_name: sentinelapi-mongo
     ports:
-      - "27017:27017"
+      - "127.0.0.1:27018:27017"
     environment:
       MONGO_INITDB_DATABASE: sentinel_api
     volumes:
@@ -18,7 +18,7 @@ services:
     image: redis:7-alpine
     container_name: sentinelapi-redis
     ports:
-      - "6379:6379"
+      - "127.0.0.1:6379:6379"
     command: redis-server --appendonly yes
     volumes:
       - sentinel_redis:/data

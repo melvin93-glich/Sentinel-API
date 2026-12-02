@@ -7,6 +7,7 @@ import StatTile from "../components/StatTile"
 import TextReveal from "../components/TextReveal"
 import ImageReveal from "../components/ImageReveal"
 import RequestRateChart from "../charts/RequestRateChart"
+import { InfoTip, TIPS } from "../components/Tooltip"
 import { useApi } from "../hooks/useApi"
 
 const blank = {
@@ -47,9 +48,9 @@ export default function OverviewPage({ event }) {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, delay: 0.25, ease: [0.22, 1, 0.36, 1] }}
-            className="mt-2 text-sm text-[#66574D]"
+            className="mt-2 text-sm text-[#66574D] max-w-xl"
           >
-            A real-time view of every decision at your API edge.
+            Your security summary — see how many requests came in, how many were blocked, and whether anything needs your attention. All numbers update in real time.
           </motion.p>
         </div>
 
@@ -74,10 +75,10 @@ export default function OverviewPage({ event }) {
         id="tour-stat-tiles"
         className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4"
       >
-        <StatTile label="Requests / sec" value={stats.requests_per_second.toFixed(2)} detail={`${stats.requests_last_hour.toLocaleString()} requests observed`} tone="accent" />
-        <StatTile label="Enforced decisions" value={stats.blocked + stats.limited} detail={`${stats.blocked} blocked · ${stats.limited} limited`} trend={stats.blocked ? 18 : -4} />
-        <StatTile label="Active threats" value={stats.active_threats} detail="Open, high-confidence incidents" tone={stats.active_threats ? "critical" : "default"} />
-        <StatTile label="Current risk" value={stats.current_risk} detail="Latest edge policy decision" tone={stats.current_risk === "CRITICAL" ? "critical" : "default"} />
+        <StatTile label="Requests / sec" value={stats.requests_per_second.toFixed(2)} detail={`${stats.requests_last_hour.toLocaleString()} requests observed`} tone="accent" tip={TIPS.risk_score_short} />
+        <StatTile label="Enforced decisions" value={stats.blocked + stats.limited} detail={`${stats.blocked} blocked · ${stats.limited} limited`} trend={stats.blocked ? 18 : -4} tip="Total requests that were either blocked or rate-limited in the last hour." />
+        <StatTile label="Active threats" value={stats.active_threats} detail="Open, high-confidence incidents" tone={stats.active_threats ? "critical" : "default"} tip={TIPS.incident} />
+        <StatTile label="Current risk" value={stats.current_risk} detail="Latest edge policy decision" tone={stats.current_risk === "CRITICAL" ? "critical" : "default"} tip={TIPS.high} />
       </motion.div>
 
       {/* Token Bucket Rate-Limit Capacity Indicators */}

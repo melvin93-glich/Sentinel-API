@@ -100,7 +100,7 @@ export default function AuthPage({ onAuthenticated }) {
                 : mode === "signup"
                 ? "Start protecting your demo API in minutes."
                 : mode === "forgot"
-                ? "Enter your work email to receive a password reset token."
+                ? "Enter your work email to request password-reset instructions."
                 : "Provide your reset token and new password."}
             </p>
           </div>
@@ -202,7 +202,7 @@ export default function AuthPage({ onAuthenticated }) {
                 : mode === "signup"
                 ? "Create Workspace"
                 : mode === "forgot"
-                ? "Generate Reset Token"
+                ? "Request Reset Instructions"
                 : "Update Password"}
               <ArrowRight size={16} />
             </button>

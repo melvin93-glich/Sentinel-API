@@ -68,9 +68,9 @@ export default function AiAnalystPage() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
-            className="mt-2 text-sm text-[#66574D]"
+            className="mt-2 text-sm text-[#66574D] max-w-xl"
           >
-            Powered by gemini-2.5-flash with read-only audit boundary.
+            Select any flagged incident and get an AI-generated investigation report in plain language. The AI can only read data — it cannot change settings or take action.
           </motion.p>
         </div>
         <motion.div

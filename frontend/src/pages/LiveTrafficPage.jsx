@@ -3,6 +3,7 @@ import { ChevronLeft, ChevronRight, Filter, Search } from "lucide-react"
 import { motion } from "framer-motion"
 import { Card, CardHeader } from "../components/Card"
 import Badge from "../components/Badge"
+import { InfoTip, TIPS } from "../components/Tooltip"
 import { useApi } from "../hooks/useApi"
 
 
@@ -37,7 +38,7 @@ export default function LiveTrafficPage({ event }) {
         <div>
           <p className="font-mono text-[11px] font-semibold uppercase tracking-[.18em] text-[#A85B18] mb-1">Edge observability</p>
           <h1 className="mt-1 text-2xl font-semibold tracking-tight sm:text-3xl text-[#1A1A1A]">Live traffic</h1>
-          <p className="mt-2 text-sm text-[#66574D]">Every request, scored, paginated, and streamed in real-time.</p>
+          <p className="mt-2 text-sm text-[#66574D] max-w-xl">A real-time feed of every request hitting your API, with a risk score and what action was taken automatically. New rows appear as traffic arrives.</p>
         </div>
         <button onClick={reload} className="rounded-lg border border-line bg-surface px-3.5 py-2 text-xs font-semibold text-[#1A1A1A] hover:bg-[#E4D5B7]/50 transition-colors">
           Refresh history
@@ -69,10 +70,18 @@ export default function LiveTrafficPage({ event }) {
             <thead className="border-y border-[#E4D5B7] bg-[#F2E6C9] font-mono text-xs uppercase tracking-[.12em] text-[#3D1F0B]">
               <tr>
                 <th className="px-5 py-3.5 font-bold whitespace-nowrap min-w-[125px]">Timestamp</th>
-                <th className="px-4 py-3.5 font-bold whitespace-nowrap">Endpoint</th>
-                <th className="px-4 py-3.5 font-bold whitespace-nowrap">Client</th>
-                <th className="px-4 py-3.5 font-bold whitespace-nowrap">Status</th>
-                <th className="px-4 py-3.5 font-bold whitespace-nowrap">Risk</th>
+                <th className="px-4 py-3.5 font-bold whitespace-nowrap">
+                  <span className="flex items-center gap-0">Endpoint <InfoTip text={TIPS.endpoint} /></span>
+                </th>
+                <th className="px-4 py-3.5 font-bold whitespace-nowrap">
+                  <span className="flex items-center gap-0">Client <InfoTip text={TIPS.client} /></span>
+                </th>
+                <th className="px-4 py-3.5 font-bold whitespace-nowrap">
+                  <span className="flex items-center gap-0">Status <InfoTip text={TIPS.status_code} /></span>
+                </th>
+                <th className="px-4 py-3.5 font-bold whitespace-nowrap">
+                  <span className="flex items-center gap-0">Risk <InfoTip text={TIPS.risk_score} /></span>
+                </th>
                 <th className="px-5 py-3.5 text-right font-bold whitespace-nowrap">Decision</th>
               </tr>
             </thead>
@@ -113,8 +122,15 @@ export default function LiveTrafficPage({ event }) {
               {!records.length && (
                 <tr>
                   <td colSpan="6" className="px-5 py-16 text-center">
-                    <Filter className="mx-auto text-muted" size={18} />
-                    <p className="mt-3 text-sm text-muted">No matching request telemetry yet.</p>
+                    <Filter className="mx-auto text-[#A85B18]/40" size={22} />
+                    <p className="mt-3 text-sm font-semibold text-[#1A1A1A]">
+                      {query ? "No requests match your search" : "No traffic yet"}
+                    </p>
+                    <p className="mt-1 text-xs text-[#66574D] max-w-xs mx-auto">
+                      {query
+                        ? "Try a different search term — you can filter by endpoint, client name, or decision."
+                        : "This is where every API request will appear in real time, with its risk score and the action SentinelAPI took. Send a test request or use the Attack Simulator to see it in action."}
+                    </p>
                   </td>
                 </tr>
               )}

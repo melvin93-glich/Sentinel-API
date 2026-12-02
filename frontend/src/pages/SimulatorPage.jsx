@@ -69,9 +69,9 @@ export default function SimulatorPage({ event }) {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.7, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
-          className="mt-2 text-sm text-[#66574D]"
+          className="mt-2 text-sm text-[#66574D] max-w-xl"
         >
-          Generate local demo-lab traffic only. The simulator cannot target external hosts.
+          A safe way to test how SentinelAPI responds to attack patterns, without using real traffic. Results appear live in the Overview and Live Traffic pages.
         </motion.p>
       </div>
 

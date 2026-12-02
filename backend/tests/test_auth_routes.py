@@ -58,23 +58,13 @@ def test_auth_me_requires_token(client):
     assert res_with_token.json["user"]["email"] == "me@example.com"
 
 
-def test_forgot_and_reset_password(client):
+def test_password_reset_never_returns_a_bearer_token(client):
     client.post("/auth/signup", json={"email": "reset@example.com", "password": "OldPassword123!"})
 
     res_forgot = client.post("/auth/forgot-password", json={"email": "reset@example.com"})
-    assert res_forgot.status_code == 200
-    token = res_forgot.json.get("reset_token")
-    assert token is not None
+    assert res_forgot.status_code == 202
+    assert "reset_token" not in res_forgot.json
 
-    # Reset password with token
-    res_reset = client.post("/auth/reset-password", json={"reset_token": token, "new_password": "NewPassword123!"})
-    assert res_reset.status_code == 200
-
-    # Old password fails
-    res_old = client.post("/auth/login", json={"email": "reset@example.com", "password": "OldPassword123!"})
-    assert res_old.status_code == 401
-
-    # New password succeeds
-    res_new = client.post("/auth/login", json={"email": "reset@example.com", "password": "NewPassword123!"})
-    assert res_new.status_code == 200
+    res_reset = client.post("/auth/reset-password", json={"reset_token": "attacker-token", "new_password": "NewPassword123!"})
+    assert res_reset.status_code == 410
 

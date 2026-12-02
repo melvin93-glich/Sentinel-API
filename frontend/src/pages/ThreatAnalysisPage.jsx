@@ -5,6 +5,7 @@ import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts"
 import { Bot, Cpu, Sparkles, X, ShieldCheck } from "lucide-react"
 import { Card, CardHeader } from "../components/Card"
 import Badge from "../components/Badge"
+import { InfoTip, TIPS } from "../components/Tooltip"
 import { useApi } from "../hooks/useApi"
 import api from "../services/api"
 
@@ -79,7 +80,7 @@ export default function ThreatAnalysisPage({ event }) {
       <div className="pt-2 sm:pt-4">
         <p className="font-mono text-[11px] font-semibold uppercase tracking-[.18em] text-[#A85B18] mb-1">Detection intelligence</p>
         <h1 className="mt-1 text-2xl font-semibold tracking-tight sm:text-3xl text-[#1A1A1A]">Threat analysis</h1>
-        <p className="mt-2 text-sm text-[#66574D]">Signal distribution, suspicious identities, and AI-driven incident investigation.</p>
+        <p className="mt-2 text-sm text-[#66574D] max-w-xl">A breakdown of suspicious activity patterns, so you can see what kinds of threats are being detected — and investigate any incident with AI assistance.</p>
       </div>
 
       {/* Investigation Modal / Panel */}
@@ -164,7 +165,11 @@ export default function ThreatAnalysisPage({ event }) {
 
       <div className="grid gap-5 xl:grid-cols-2">
         <Card>
-          <CardHeader eyebrow="Risk profile" title="Decision distribution" />
+          <CardHeader
+            eyebrow="Risk profile"
+            title="Decision distribution"
+            description={<span className="flex items-center gap-1">What happened to your recent requests<InfoTip text={TIPS.decision_distribution} position="bottom" /></span>}
+          />
           <div className="flex h-[250px] items-center p-4">
             <ResponsiveContainer width="52%" height="100%">
               <PieChart>
@@ -200,7 +205,12 @@ export default function ThreatAnalysisPage({ event }) {
                 <span className="w-8 text-right font-mono text-xs font-bold text-[#1A1A1A]">{item.count}</span>
               </div>
             ))}
-            {!data.attack_types.length && <p className="py-16 text-center text-sm text-[#66574D]">Signals will appear as rules fire.</p>}
+            {!data.attack_types.length && (
+              <div className="py-16 text-center">
+                <p className="text-sm font-semibold text-[#1A1A1A]">No attack signals yet</p>
+                <p className="mt-1 text-xs text-[#66574D] max-w-xs mx-auto">This chart will fill in as SentinelAPI detects suspicious patterns like burst traffic, failed logins, or honeypot access.</p>
+              </div>
+            )}
           </div>
         </Card>
       </div>
@@ -217,7 +227,11 @@ export default function ThreatAnalysisPage({ event }) {
         </Card>
 
         <Card>
-          <CardHeader eyebrow="Suspicious clients" title="Highest average risk" />
+          <CardHeader
+            eyebrow="Suspicious clients"
+            title="Highest average risk"
+            description={<span className="flex items-center gap-1">Clients with the highest average risk scores<InfoTip text={TIPS.avg_risk} position="bottom" /></span>}
+          />
           <div className="divide-y divide-line/70">
             {data.suspicious_clients.map((client) => (
               <div key={client.client_id} className="flex items-center justify-between px-5 py-4">
@@ -230,7 +244,12 @@ export default function ThreatAnalysisPage({ event }) {
                 <span className={`font-mono text-sm ${client.avg_risk > 60 ? "text-danger" : "text-warning"}`}>{client.avg_risk}</span>
               </div>
             ))}
-            {!data.suspicious_clients.length && <p className="px-5 py-16 text-center text-sm text-muted">No client activity yet.</p>}
+            {!data.suspicious_clients.length && (
+              <div className="px-5 py-16 text-center">
+                <p className="text-sm font-semibold text-[#1A1A1A]">No suspicious clients yet</p>
+                <p className="mt-1 text-xs text-[#66574D]">Clients with consistently high risk scores will appear here once traffic is detected.</p>
+              </div>
+            )}
           </div>
         </Card>
       </div>
@@ -247,7 +266,12 @@ export default function ThreatAnalysisPage({ event }) {
               <span className="font-mono text-[10px] text-muted">{new Date(item.timestamp).toLocaleString()}</span>
             </div>
           ))}
-          {!data.honeypots.length && <p className="px-5 py-10 text-center text-sm text-muted">No decoy endpoints were touched.</p>}
+          {!data.honeypots.length && (
+            <div className="px-5 py-12 text-center">
+              <p className="text-sm font-semibold text-[#1A1A1A]">No honeypot activity — that&apos;s good</p>
+              <p className="mt-1 text-xs text-[#66574D] max-w-xs mx-auto">Honeypots are hidden trap endpoints. If any client accesses one, it appears here as a strong signal of probing or scanning behaviour.</p>
+            </div>
+          )}
         </div>
       </Card>
     </div>

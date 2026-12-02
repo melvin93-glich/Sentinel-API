@@ -2,7 +2,7 @@
 
 A local-first, AI-assisted API security gateway for hackathon demos. SentinelAPI routes API-key-authenticated demo traffic through a Redis token bucket, explainable deterministic risk engine, MongoDB audit trail, optional Isolation Forest enrichment, and a live Socket.IO dashboard.
 
-> Gemini integration is intentionally **not implemented**. The UI and read-only investigator boundary are ready, but model configuration requires an API key and explicit model approval first. Deterministic policy remains the only enforcement authority.
+> Gemini is optional. Add `GEMINI_API_KEY` to `backend/.env` to enable read-only investigation and help responses; without it, the deterministic fallback is used. Deterministic policy remains the only enforcement authority.
 
 ## Architecture
 
@@ -28,7 +28,7 @@ A local-first, AI-assisted API security gateway for hackathon demos. SentinelAPI
 docker compose up -d mongo redis
 ```
 
-If Docker is unavailable, run local services on `mongodb://localhost:27017` and `redis://localhost:6379/0`.
+Docker exposes MongoDB at `mongodb://localhost:27018` and Redis at `redis://localhost:6379/0`. If Docker is unavailable, adjust `MONGO_URI` for your locally installed MongoDB instance.
 
 ### 2. Start the Flask gateway
 
@@ -55,6 +55,8 @@ The initial seed creates dashboard credentials:
 - Password: `sentinel-demo-password`
 
 It prints a demo API key exactly once. Keep it to use API Lab traffic or a simulator run. If it is lost, log in and rotate/create a key in **API Management**.
+
+Password reset is deliberately disabled until an out-of-band email delivery provider is integrated; reset tokens are never returned by the API.
 
 ### 3. Start the dashboard
 
@@ -135,11 +137,11 @@ The token-bucket math and risk engine are deterministic and unit-testable withou
 5. Watch Overview, Live Traffic, and Threat Analysis update through Socket.IO.
 6. Run **Timing anomaly** to show regularity/scanning and honeypot telemetry.
 7. Open **Settings** and train the local synthetic Isolation Forest; repeat a scenario to show the ML enrichment signal.
-8. Open **AI Security Analyst** and explain that no LLM is active until the exact Gemini model is approved; policy enforcement is isolated from the future read-only analyst.
+8. Open **AI Security Analyst** and explain that it uses the deterministic fallback unless `GEMINI_API_KEY` is configured; policy enforcement remains isolated from the read-only analyst.
 
 ## Deployment shape
 
 - `frontend/` is deployable to Vercel with `VITE_API_URL` pointing to Flask.
 - `backend/` is deployable to Render or Railway with MongoDB Atlas and Redis Cloud URLs in environment variables.
-- Set strong `SECRET_KEY`, `JWT_SECRET_KEY`, `API_KEY_PEPPER`, `PII_HASH_SALT`, CORS origins, and the local-only simulator secret before deployment.
+- Set strong `SECRET_KEY`, `JWT_SECRET_KEY`, `API_KEY_PEPPER`, `PII_HASH_SALT`, CORS origins, and the local-only simulator secret before deployment. The backend refuses to start outside development if these are missing or still use the example placeholders.
 - Disable or remove simulator routes outside authorized demonstrations.

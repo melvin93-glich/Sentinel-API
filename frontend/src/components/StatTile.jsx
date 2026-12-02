@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react"
 import { ArrowDownRight, ArrowUpRight } from "lucide-react"
-import { motion, animate } from "framer-motion"
+import { animate } from "framer-motion"
 import { Card } from "./Card"
+import { InfoTip } from "./Tooltip"
 
-export default function StatTile({ label, value, suffix = "", detail, tone = "default", trend }) {
+export default function StatTile({ label, value, suffix = "", detail, tone = "default", trend, tip }) {
   const numericVal = typeof value === "number" ? value : parseFloat(value)
   const isNumber = !isNaN(numericVal)
   const [displayVal, setDisplayVal] = useState(isNumber ? numericVal : value)
@@ -13,7 +14,6 @@ export default function StatTile({ label, value, suffix = "", detail, tone = "de
       setDisplayVal(value)
       return
     }
-
     const controls = animate(displayVal, numericVal, {
       duration: 1.8,
       ease: [0.22, 1, 0.36, 1],
@@ -27,8 +27,8 @@ export default function StatTile({ label, value, suffix = "", detail, tone = "de
   return (
     <Card cursorLabel="STAT" className="relative overflow-hidden p-6 transition-all duration-500">
       {tone === "critical" && <div className="absolute inset-x-0 top-0 h-1.5 bg-[#C23B22]" />}
-      
-      {/* Huge stat number treatment */}
+
+      {/* Huge stat number */}
       <div className="flex items-baseline justify-between gap-3">
         <span className="metric-number font-bold text-[#1A1A1A] tracking-tight">
           {isNumber ? displayVal : value}
@@ -42,9 +42,12 @@ export default function StatTile({ label, value, suffix = "", detail, tone = "de
         )}
       </div>
 
-      {/* Understated label beneath huge number */}
+      {/* Label row with optional InfoTip */}
       <div className="mt-3">
-        <p className="font-mono text-xs font-semibold uppercase tracking-wider text-[#A85B18]">{label}</p>
+        <p className="flex items-center font-mono text-xs font-semibold uppercase tracking-wider text-[#A85B18]">
+          {label}
+          {tip && <InfoTip text={tip} position="top" />}
+        </p>
         <p className="mt-1 text-xs text-[#66574D]">{detail}</p>
       </div>
     </Card>
