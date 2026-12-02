@@ -144,4 +144,4 @@ The token-bucket math and risk engine are deterministic and unit-testable withou
 - `frontend/` is deployable to Vercel with `VITE_API_URL` pointing to Flask.
 - `backend/` is deployable to Render or Railway with MongoDB Atlas and Redis Cloud URLs in environment variables.
 - Set strong `SECRET_KEY`, `JWT_SECRET_KEY`, `API_KEY_PEPPER`, `PII_HASH_SALT`, CORS origins, and the local-only simulator secret before deployment. The backend refuses to start outside development if these are missing or still use the example placeholders.
-- Disable or remove simulator routes outside authorized demonstrations.
+- The simulator is local-only by default. For an authorized deployed demo, set `SIMULATOR_TARGET_BASE_URL` to the gateway's own public URL and explicitly set `SIMULATOR_ALLOW_REMOTE_TARGET=true`; it never accepts a target URL from a dashboard user.

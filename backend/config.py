@@ -17,6 +17,7 @@ class Config:
     default_refill_rate: int
     simulator_target_base_url: str
     simulator_shared_secret: str
+    simulator_allow_remote_target: bool
     request_latency_min_ms: int
     request_latency_max_ms: int
     model_dir: Path
@@ -44,6 +45,7 @@ class Config:
             default_refill_rate=int(os.getenv("DEFAULT_REFILL_RATE", "2")),
             simulator_target_base_url=os.getenv("SIMULATOR_TARGET_BASE_URL", "http://127.0.0.1:5000").rstrip("/"),
             simulator_shared_secret=os.getenv("SIMULATOR_SHARED_SECRET", "sentinel-local-simulator-secret"),
+            simulator_allow_remote_target=os.getenv("SIMULATOR_ALLOW_REMOTE_TARGET", "false").lower() in {"1", "true", "yes"},
             request_latency_min_ms=int(os.getenv("REQUEST_LATENCY_MIN_MS", "40")),
             request_latency_max_ms=int(os.getenv("REQUEST_LATENCY_MAX_MS", "110")),
             model_dir=Path(os.getenv("MODEL_DIR", root / "instance" / "models")),

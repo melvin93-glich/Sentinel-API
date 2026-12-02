@@ -31,5 +31,7 @@ services:
         sync: false
       - key: SIMULATOR_TARGET_BASE_URL
         sync: false
+      - key: SIMULATOR_ALLOW_REMOTE_TARGET
+        value: "true"
       - key: GEMINI_API_KEY
         sync: false

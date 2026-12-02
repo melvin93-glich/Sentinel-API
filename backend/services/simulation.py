@@ -43,8 +43,11 @@ class SimulationManager:
         if not 1 <= intensity <= 10:
             raise ValueError("Simulation intensity must be between 1 and 10.")
         parsed = urlparse(self.config.simulator_target_base_url)
-        if parsed.hostname not in {"127.0.0.1", "localhost"}:
-            raise ValueError("The simulator may target only the local demo API lab.")
+        local_target = parsed.hostname in {"127.0.0.1", "localhost"}
+        if parsed.scheme not in {"http", "https"} or not parsed.hostname:
+            raise ValueError("The simulator target must be a valid HTTP or HTTPS URL.")
+        if not local_target and not self.config.simulator_allow_remote_target:
+            raise ValueError("Remote simulator targets are disabled for this environment.")
         simulation_id = str(uuid.uuid4())
         run = SimulationRun(simulation_id, owner_id, client_id, scenario, intensity, threading.Event())
         self.mongo.db.simulations.insert_one({
